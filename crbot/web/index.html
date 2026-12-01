@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CookieRun Bot — Dashboard</title>
+<style>
+:root{--bg:#0f1218;--card:#181d27;--line:#2a3140;--txt:#e6e9ef;--mut:#8b95a7;--ok:#3ecf8e;--warn:#f5b83d;--bad:#ef5b5b;--acc:#5b9cf5}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 "Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--txt)}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:16px;margin:0 8px 0 0}.pill{padding:3px 10px;border-radius:999px;font-size:12px;background:#222a37}
+.pill.ok{background:#173d2d;color:var(--ok)}.pill.bad{background:#3d1b1b;color:var(--bad)}.pill.warn{background:#3d3216;color:var(--warn)}
+nav{display:flex;gap:4px;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--mut);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:#222a37;color:var(--txt)}main{padding:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h3{margin:0 0 6px;font-size:12px;color:var(--mut);font-weight:600}.big{font-size:22px;font-weight:600}
+.row{display:grid;gap:12px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:12px}
+@media(max-width:900px){.row{grid-template-columns:1fr}}
+.scr{position:relative}#screen{width:100%;border-radius:8px;background:#000;aspect-ratio:16/9;display:block}
+#scr_msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;border-radius:8px;color:#cfd6e4;font-size:13px;pointer-events:none}
+#scr_msg:not(:empty){background:rgba(0,0,0,.55)}
+.banner{padding:9px 16px;background:#3d3216;color:var(--warn);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.btn{background:#222a37;border:1px solid var(--line);color:var(--txt);padding:7px 12px;border-radius:7px;cursor:pointer;font:inherit}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.d{background:#5a2323;border-color:#7a2d2d}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+pre.log{margin:0;height:360px;overflow:auto;background:#0b0e13;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.5 Consolas,monospace;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
+#form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));align-items:start}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.sec h2{margin:0 0 10px;font-size:15px;display:flex;gap:8px;align-items:center}
+.sub{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}.sub h4{margin:4px 0 6px;font-size:13px;color:var(--acc)}
+label.f{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:7px 0;border-bottom:1px solid #1f2532}
+label.f:last-child{border-bottom:0}.f .t{display:flex;flex-direction:column}.f .t small{color:var(--mut);font-size:12px}
+.f input:not([type=checkbox]),.f select{width:190px}.f .u{color:var(--mut);font-size:12px;margin-left:6px}
+.sw{position:relative;width:42px;height:24px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#2a3140;border-radius:99px;transition:.2s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#cfd6e4;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span:before{transform:translateX(18px)}
+details.adv{margin-top:6px}details.adv summary{cursor:pointer;color:var(--mut);font-size:12px;padding:4px 0}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:10px 12px}legend{color:var(--acc);padding:0 6px}
+input,select{background:#0b0e13;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 8px;font:inherit}
+.mut{color:var(--mut)}.hide{display:none}#toast{position:fixed;right:16px;bottom:16px;background:#222a37;padding:10px 14px;border-radius:8px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍪 CookieRun Bot</h1>
+  <span id="st" class="pill">…</span>
+  <span id="stage" class="pill">หน้าจอ: -</span><span id="cap" class="pill hide"></span>
+  <span style="flex:1"></span>
+  <button class="btn p" onclick="post('/api/start')">▶ เริ่ม</button>
+  <button class="btn d" onclick="post('/api/stop')">■ หยุด</button>
+</header>
+<div id="upd" class="banner hide"><span id="upd_t"></span><button id="upd_b" class="btn p hide" onclick="restartApp()">🔄 รีสตาร์ทโปรแกรม</button></div>
+<nav id="tabs"></nav>
+<main>
+<section data-tab="ภาพรวม">
+  <div class="grid">
+    <div class="card"><h3>รอบที่จบ</h3><div class="big" id="m_runs">0</div><div class="mut" id="m_rph"></div></div>
+    <div class="card"><h3>เฉลี่ยต่อรอบ</h3><div class="big" id="m_avg">-</div><div class="mut" id="m_up"></div></div>
+    <div class="card"><h3>เหรียญที่ได้ (อ่านจากหน้าผล)</h3><div class="big" id="m_coins">-</div><div class="mut" id="m_cph"></div></div>
+    <div class="card"><h3>ใช้เหรียญต่อรอบ (ประมาณ)</h3><div class="big" id="m_spend">-</div><div class="mut">ราคาที่เห็นในเกม</div></div>
+    <div class="card"><h3>กล่องสุ่ม</h3><div class="big" id="m_boxes">-</div></div>
+    <div class="card"><h3>AI ระหว่างวิ่ง</h3><div class="big" id="m_ai">-</div><div class="mut" id="m_grp"></div></div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>จอ MuMu (สด · อ่านอย่างเดียว) <span id="fps"></span></h3>
+      <div class="scr"><canvas id="screen" width="1280" height="720"></canvas><div id="scr_msg">กำลังต่อภาพ…</div></div></div>
+    <div class="card"><h3>Log ล่าสุด</h3><pre class="log" id="log_s"></pre></div>
+  </div>
+</section>
+<section data-tab="ประวัติรอบ" class="hide">
+  <div class="card"><table><thead><tr><th>#</th><th>เวลา</th><th>ใช้เวลา (วิ)</th><th>เหรียญ</th><th>XP</th><th>กล่อง</th></tr></thead><tbody id="hist"></tbody></table>
+  <p class="mut">ตัวเลขเหรียญ/XP อ่านด้วย template ตัวเลข ถ้าอ่านไม่ได้จะแสดง "?"</p></div>
+</section>
+<section data-tab="ตั้งค่า" class="hide">
+  <div class="btns"><button class="btn p" onclick="saveSettings()">บันทึก</button><button class="btn" onclick="post('/api/settings/reset').then(loadSettings)">กลับไปใช้ config.yaml</button>
+  <span class="mut">ค่าที่บันทึกมีผลเมื่อกดเริ่มรอบใหม่</span></div>
+  <form id="form"></form>
+</section>
+<section data-tab="AI เรียนรู้" class="hide">
+  <div class="btns">
+    <button class="btn p" onclick="post('/api/tool/record')">🎬 บันทึกการเล่น (เล่นเองใน MuMu)</button>
+    <button class="btn" onclick="post('/api/tool/train_model')">🏋️ เทรน AI</button>
+    <button class="btn" onclick="post('/api/tool/ai_watch')">👀 ตรวจ AI 20 วิ (ไม่กด)</button>
+    <button class="btn" onclick="post('/api/tool/gpu_info')">🖥️ ดู GPU</button>
+    <button class="btn d" onclick="post('/api/stop')">■ หยุดงาน</button>
+  </div>
+  <div class="row"><div class="card"><h3>รอบที่บันทึกไว้</h3><table><thead><tr><th>ชื่อ</th><th>ที่มา</th><th>เฟรม</th><th>รอด (วิ)</th></tr></thead><tbody id="runs"></tbody></table></div>
+  <div class="card"><h3>โมเดลปัจจุบัน</h3><pre class="log" id="model" style="height:260px"></pre></div></div>
+</section>
+<section data-tab="เครื่องมือ" class="hide">
+  <div class="btns">
+    <button class="btn" onclick="post('/api/tool/check')">🔌 ทดสอบเชื่อมต่อ</button>
+    <button class="btn" onclick="post('/api/tool/screenshot')">🖼️ ถ่ายภาพจอ + กรอบปุ่ม</button>
+    <button class="btn" onclick="post('/api/tool/bg_test')">🔬 ทดสอบทำงานเบื้องหลัง</button>
+  </div><p class="mut">ผลจะขึ้นในแท็บ Log</p>
+  <h3 class="mut" style="margin-top:18px">ตัวโปรแกรม (ทำงานเบื้องหลัง ไม่มีหน้าต่าง)</h3>
+  <div class="btns">
+    <button class="btn" onclick="restartApp()">🔄 รีสตาร์ทโปรแกรม</button>
+    <button class="btn d" onclick="quitApp()">⏻ ปิดโปรแกรม</button>
+  </div><p class="mut" id="proc"></p>
+</section>
+<section data-tab="Log" class="hide">
+  <div class="btns"><input id="flt" placeholder="ค้นหาใน log…" oninput="renderLog()"></div>
+  <pre class="log" id="log_a" style="height:70vh"></pre>
+</section>
+<section data-tab="Discord" class="hide">
+  <div class="card">
+    <label class="f">Webhook URL <input id="d_url" placeholder="https://discord.com/api/webhooks/... (ว่าง = ไม่เปลี่ยน)"></label>
+    <label class="f">เปิดแจ้งเตือน <input type="checkbox" id="d_en"></label>
+    <label class="f">จบรอบ <input type="checkbox" id="d_round"></label>
+    <label class="f">กล่องสุ่ม <input type="checkbox" id="d_boxes"></label>
+    <label class="f">หน้าการ์ด <input type="checkbox" id="d_card"></label>
+    <label class="f">เริ่ม/หยุด <input type="checkbox" id="d_status"></label>
+    <div class="btns"><button class="btn p" onclick="saveDiscord()">บันทึก</button><button class="btn" onclick="post('/api/discord/test')">ส่งข้อความทดสอบ</button></div>
+    <p class="mut" id="d_hint"></p>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+<script>
+const TOKEN = new URLSearchParams(location.search).get('token') || '';
+const H = TOKEN ? {'X-Token': TOKEN, 'Content-Type': 'application/json'} : {'Content-Type': 'application/json'};
+const $ = id => document.getElementById(id);
+const ENUMS = {policy:['auto','rule','learned'], device:['auto','cpu','nvidia','amd'], capture:['auto','ipc','adb'],
+  fast_start_buy:['auto','always','never'], cookie_relay_buy:['auto','always','never'],
+  hp_potion:['leave','on','off'], pocket_watch:['leave','on','off'], double_xp:['leave','on','off'],
+  desired_boost:['','Any','Double Coins','+15% Score Bonus','-15% HP Drain','Revive Once with 80 HP','70% Crush Chance','+17% Base Speed','Gold Coin Magic','-30% Collision Damage','+20% HP from Potions','Magnetic Aura','2 Pit Lifts']};
+const SECTION_TH = {device:'อีมูเลเตอร์', humanize:'การสุ่มกด/หน่วงเวลา', features:'ฟีเจอร์', boost_tiles:'ช่องบูสต์', ai:'AI ระหว่างวิ่ง', learn:'AI เรียนรู้', cards:'หน้า Find the jumping card', recovery:'การกู้ระบบ'};
+let logs = [], seq = 0;
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3000)}
+async function api(p,opt={}){const r=await fetch(p,{headers:H,...opt});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+async function post(p,body){try{const j=await api(p,{method:'POST',body:JSON.stringify(body||{})});toast(j.msg||'ok');return j}catch(e){toast('❌ '+e.message)}}
+const secs=[...document.querySelectorAll('section')];
+secs.forEach(s=>{const b=document.createElement('button');b.textContent=s.dataset.tab;b.onclick=()=>show(s.dataset.tab);$('tabs').appendChild(b)});
+function show(t){secs.forEach(s=>s.classList.toggle('hide',s.dataset.tab!==t));[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.textContent===t));
+  if(t==='ตั้งค่า')loadSettings();if(t==='AI เรียนรู้')loadLearn();if(t==='Discord')loadDiscord()}
+show('ภาพรวม');
+function fmtS(s){s=Math.round(s||0);return s>=3600?(s/3600).toFixed(2)+' ชม.':s>=60?Math.floor(s/60)+' นาที '+s%60+' วิ':s+' วิ'}
+async function tick(){
+  try{const s=await api('/api/status');const b=s.bot||{};const m=b.metrics||{};
+    const running=b.running;$('st').textContent=running?'กำลังทำงาน':(s.busy?'มีงาน: '+s.task:'หยุดอยู่');$('st').className='pill '+(running?'ok':(s.busy?'warn':''));
+    $('stage').textContent='หน้าจอ: '+(s.screen_ok?(s.screen_stage||'ไม่รู้จัก/กำลังวิ่ง'):'ไม่มีภาพ');
+    $('cap').classList.toggle('hide',!b.capture);$('cap').textContent=b.capture||'';
+    liveStatus(s);
+    $('m_runs').textContent=m.runs??0;$('m_rph').textContent=(m.runs_per_hour??0)+' รอบ/ชม.';
+    $('m_avg').textContent=m.avg_cycle_s?m.avg_cycle_s+' วิ':'-';$('m_up').textContent='ทำงาน '+fmtS(m.uptime_s);
+    $('m_coins').textContent=m.coins_total?m.coins_total.toLocaleString():'-';$('m_cph').textContent=m.coins_per_hour?m.coins_per_hour.toLocaleString()+' /ชม.':'';
+    const sp=b.spend_per_round||[0,0];$('m_spend').textContent=sp[1]?sp[0].toLocaleString()+'–'+sp[1].toLocaleString():'0';
+    const bx=m.boxes||{};$('m_boxes').textContent=Object.keys(bx).length?Object.entries(bx).map(([k,v])=>k+' '+v).join(' · '):'-';
+    $('m_ai').textContent=b.ai?(b.policy==='learned'?'เรียนรู้':'แบบกฎ'):'ปิด';$('m_grp').textContent=b.group?('กลุ่ม '+b.group+' · ล่าสุด '+(b.stage||'-')):'';
+    $('hist').innerHTML=(b.history||[]).slice().reverse().map(r=>`<tr><td>${r.round}</td><td>${r.at}</td><td>${r.cycle_s}</td><td>${r.coins??'?'}</td><td>${r.xp??'?'}</td><td>${(r.boxes||[]).join(', ')||(r.box_badge?'มี':'-')}</td></tr>`).join('');
+    if(s.log_seq>seq){const n=await api('/api/logs?since='+seq);logs=logs.concat(n.map(x=>x.line)).slice(-3000);seq=s.log_seq;renderLog()}
+  }catch(e){$('st').textContent='เชื่อมต่อเว็บไม่ได้';$('st').className='pill bad';live.web=false;scrMsg()}
+}
+// ---- live view -------------------------------------------------------------------------------
+// Reads the MJPEG stream with fetch (not <img>), so a 404 from an older server, a dropped
+// connection and a stalled stream are each noticed; falls back to fast stills when there is no
+// stream route. Frames are decoded off the main thread and drawn on a canvas (latest frame wins).
+const live={gen:0,mode:'',frames:0,lastAt:0,started:0,ctl:null,pid:0,screenOk:true,web:true,pf:0,pt:performance.now()};
+const cv=$('screen'),cx=cv.getContext('2d');
+const qtok=()=>TOKEN?'&token='+encodeURIComponent(TOKEN):'';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let drawing=false,nextJpg=null;
+async function draw(blob){
+  if(drawing){nextJpg=blob;return}
+  drawing=true;
+  try{const bm=await createImageBitmap(blob);cx.drawImage(bm,0,0,cv.width,cv.height);bm.close();
+    live.frames++;live.lastAt=performance.now();if($('scr_msg').textContent)scrMsg()}catch(e){}
+  drawing=false;
+  if(nextJpg){const b=nextJpg;nextJpg=null;draw(b)}
+}
+function findSep(b){for(let i=0;i+3<b.length;i++)if(b[i]===13&&b[i+1]===10&&b[i+2]===13&&b[i+3]===10)return i;return -1}
+const dec=new TextDecoder();
+async function readStream(gen){
+  live.ctl=new AbortController();
+  const r=await fetch('/api/stream.mjpg?fps=30'+qtok(),{cache:'no-store',signal:live.ctl.signal});
+  if(r.status===404)throw new Error('nostream');
+  if(!r.ok||!r.body)throw new Error('stream '+r.status);
+  live.mode='stream';
+  const rd=r.body.getReader();let buf=new Uint8Array(0);
+  while(gen===live.gen){
+    const {value,done}=await rd.read();if(done)return;
+    const nb=new Uint8Array(buf.length+value.length);nb.set(buf);nb.set(value,buf.length);buf=nb;
+    for(;;){
+      const h=findSep(buf);if(h<0)break;
+      const m=/Content-Length:\s*(\d+)/i.exec(dec.decode(buf.subarray(0,h)));
+      if(!m){buf=buf.subarray(h+4);continue}
+      const s=h+4,n=+m[1];if(buf.length<s+n)break;
+      draw(new Blob([buf.subarray(s,s+n)],{type:'image/jpeg'}));buf=buf.subarray(s+n);
+    }
+  }
+}
+async function pollStills(gen){                 // server without the stream route: stills, ~10/s
+  live.mode='poll';const t0=performance.now();
+  while(gen===live.gen&&performance.now()-t0<20000){
+    const t=performance.now();
+    try{const r=await fetch('/api/screen.jpg?t='+Date.now()+qtok(),{cache:'no-store'});
+      if(r.status===200)await draw(await r.blob())}catch(e){await sleep(1000)}
+    await sleep(Math.max(0,100-(performance.now()-t)));
+  }
+}
+async function liveLoop(gen){
+  while(gen===live.gen){
+    try{await readStream(gen)}
+    catch(e){if(gen!==live.gen)return;if(e.message==='nostream'){await pollStills(gen);continue}}
+    if(gen===live.gen)await sleep(1500);
+  }
+}
+function stopLive(){live.gen++;if(live.ctl)live.ctl.abort();live.ctl=null;live.mode=''}
+function startLive(){stopLive();live.started=performance.now();liveLoop(live.gen)}
+function scrMsg(){
+  const fresh=performance.now()-live.lastAt<2000;let t='';
+  if(!live.web)t='เชื่อมต่อโปรแกรมบอทไม่ได้ — เปิด start.bat';
+  else if(!live.screenOk)t='ไม่มีภาพจาก MuMu — เปิด MuMu ไว้ แล้วภาพจะขึ้นเอง (ลองต่อใหม่ทุก 5 วิ)';
+  else if(!fresh)t='กำลังต่อภาพ…';
+  $('scr_msg').textContent=t;
+}
+function liveStatus(s){                          // called from tick() once a second
+  live.web=true;live.screenOk=!!s.screen_ok;
+  if(live.pid&&s.pid&&s.pid!==live.pid)startLive();          // program restarted: fresh stream
+  live.pid=s.pid||live.pid;
+  const now=performance.now();
+  if(live.mode==='stream'&&s.screen_ok&&now-live.lastAt>5000&&now-live.started>5000)startLive();  // stalled
+  const fps=(live.frames-live.pf)*1000/Math.max(1,now-live.pt);live.pf=live.frames;live.pt=now;
+  $('fps').textContent=fps>=0.5?'· '+fps.toFixed(0)+' fps'+(live.mode==='poll'?' (โหมดสำรอง)':''):'';
+  scrMsg();
+  const old=s.build===undefined;
+  $('upd').classList.toggle('hide',!(old||s.stale));
+  $('upd_t').textContent=old?'โปรแกรมที่เปิดอยู่เป็นรุ่นเก่า (ยังไม่มีภาพสด/ปุ่มรีสตาร์ท) — ปิด pythonw.exe ทั้งหมดใน Task Manager แล้วเปิด start.bat ใหม่'
+                            :'มีโค้ดใหม่ที่ยังไม่ได้ใช้ — กดรีสตาร์ทโปรแกรม';
+  $('upd_b').classList.toggle('hide',old||!s.can_quit);
+  $('proc').textContent=s.pid?('pid '+s.pid+' · เวอร์ชันโค้ด '+(s.build||'เก่า')+(s.stale?' (มีโค้ดใหม่กว่า)':'')):'';
+}
+async function restartApp(){
+  const s=await api('/api/status').catch(()=>({}));
+  if(s.busy&&!confirm('บอทหรืองานอื่นกำลังทำอยู่ การรีสตาร์ทจะหยุดงานนั้นก่อน\nต้องการรีสตาร์ทโปรแกรมไหม?'))return;
+  const j=await post('/api/restart');if(!j||!j.pid)return;
+  for(let i=0;i<60;i++){await sleep(1000);
+    try{const n=await api('/api/status');if(n.pid&&n.pid!==j.pid){location.reload();return}}catch(e){}}
+  toast('❌ รีสตาร์ทไม่สำเร็จ — เปิด start.bat ใหม่');
+}
+async function quitApp(){
+  if(!confirm('ปิดโปรแกรมบอท (หยุดงานที่ทำอยู่ด้วย)?\nเปิดใหม่ได้ด้วย start.bat'))return;
+  await post('/api/shutdown');
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLive();else startLive()});
+startLive();
+function renderLog(){const q=($('flt').value||'').toLowerCase();const all=logs.filter(l=>!q||l.toLowerCase().includes(q));
+  for(const [id,n] of [['log_s',120],['log_a',3000]]){const e=$(id);const atEnd=e.scrollTop+e.clientHeight>=e.scrollHeight-20;e.textContent=(id==='log_s'?logs:all).slice(-n).join('\n');if(atEnd)e.scrollTop=e.scrollHeight}}
+setInterval(tick,1000);tick();
+let RAW={};
+// key: [Thai label, help, unit, advanced?]
+const L={adb_path:['ที่อยู่ adb.exe','ว่าง = หาเองจาก MuMu'],serial:['ADB serial','ว่าง = หาเอง เช่น 127.0.0.1:16384'],mumu_index:['หมายเลขอินสแตนซ์ MuMu','ตัวแรก = 0'],
+ package:['ชื่อแพ็กเกจเกม','',,1],window_title:['ชื่อหน้าต่าง MuMu','ใช้เมื่อจับภาพผ่าน IPC ไม่ได้',,1],capture:['วิธีจับภาพ','IPC = ทำงานเบื้องหลังได้'],
+ delay_min_s:['หน่วงหลังกด ต่ำสุด','ต่ำกว่า 1 วิจะถูกปรับเป็น 1','วิ'],delay_max_s:['หน่วงหลังกด สูงสุด','','วิ'],min_delay_gap_s:['ค่าหน่วงต้องต่างจากครั้งก่อน','','วิ',1],
+ tap_half_px:['รัศมีสุ่มจุดกด','รอบกลางปุ่ม','px'],min_point_gap_px:['จุดใหม่ห่างจุดเก่าอย่างน้อย','','px',1],history:['จำจุดกดล่าสุดต่อปุ่ม','','จุด',1],press_ms:['เวลานิ้วแตะจอ','ต่ำสุด, สูงสุด','ms',1],
+ fast_start:['ใช้ Fast Start','พุ่งตอนเริ่มวิ่ง'],fast_start_buy:['ซื้อ Fast Start','1,600 เหรียญ'],fast_start_min_stock:['ซื้อเมื่อ Fast Start เหลือน้อยกว่า','','ชิ้น'],
+ cookie_relay:['ใช้ Cookie Relay','คุกกี้ตัวที่ 2 วิ่งต่อ'],cookie_relay_buy:['ซื้อ Cookie Relay','3,000 เหรียญ'],cookie_relay_min_stock:['ซื้อเมื่อ Relay เหลือน้อยกว่า','','ชิ้น'],
+ desired_boost:['Random Boost ที่ต้องการ','Multi-Buy 1,200 + 600/ครั้ง'],hp_potion:['HP Potion','ใช้ของที่มี / 800'],pocket_watch:['นาฬิกาพก','800 เหรียญ'],double_xp:['Double XP x2','800 เหรียญ'],
+ relic:['เปิด/รับ Relic',''],lives:['รับ/ส่งหัวใจ','กล่องจดหมาย + เพื่อน'],lives_every_min:['รับหัวใจทุก','ต่ำสุด, สูงสุด','นาที'],wait_between_games_s:['พักระหว่างเกม','ต่ำสุด, สูงสุด','วิ'],
+ session_reset:['รีสตาร์ทเกมเป็นรอบ','กันเกมค้าง'],session_reset_hours:['รีสตาร์ททุก','ต่ำสุด, สูงสุด','ชม.'],ai_play:['AI กระโดด/สไลด์ระหว่างวิ่ง','ทดลอง'],
+ max_runs:['หยุดเมื่อครบ','0 = ไม่จำกัด','รอบ'],max_hours:['หยุดเมื่อทำงานครบ','0 = ไม่จำกัด','ชม.'],
+ jump_button:['ตำแหน่งปุ่มกระโดด','x, y',,1],slide_button:['ตำแหน่งปุ่มสไลด์','x, y',,1],button_half_px:['รัศมีสุ่มปุ่ม AI','','px',1],jump_hold_ms:['กดกระโดดค้าง','','ms',1],
+ slide_grace_s:['สไลด์ต่อหลังเลิกสั่ง','','วิ',1],slide_min_hold_s:['สไลด์อย่างน้อย','','วิ',1],slide_max_hold_s:['สไลด์นานสุด','','วิ',1],decision_hz:['ความถี่ตัดสินใจ','','ครั้ง/วิ',1],
+ policy:['แบบ AI','อัตโนมัติ = ใช้โมเดลถ้าเก่งพอ'],device:['เทรน/รันด้วย','การ์ดจอหรือ CPU'],jump_key:['ปุ่มกระโดดตอนบันทึก','ตามคีย์ลัด MuMu'],slide_key:['ปุ่มสไลด์ตอนบันทึก','ตามคีย์ลัด MuMu'],stop_key:['ปุ่มหยุดบันทึก',''],
+ record_fps:['ความถี่บันทึก','','ภาพ/วิ',1],record_self:['บันทึกรอบที่บอทเล่นเอง','ใช้เรียนรู้ต่อ'],retrain_every:['เทรนใหม่ทุก','0 = เทรนเอง','รอบ'],keep_best_runs:['เก็บรอบบอทที่ดีที่สุด','','รอบ',1],
+ epochs:['จำนวนรอบเทรน','','epoch',1],explore:['ลองท่าใหม่','สัดส่วน 0–0.5',,1],conf_jump:['ความมั่นใจก่อนกระโดด','0–1',,1],conf_slide:['ความมั่นใจก่อนสไลด์','0–1',,1],
+ jump_cooldown_s:['เว้นระหว่างกระโดด','','วิ',1],max_train_frames:['เฟรมสูงสุดที่ใช้เทรน','',,1],min_model_score:['คะแนนโมเดลขั้นต่ำ','ต่ำกว่านี้ใช้แบบกฎ',,1],self_keep_ratio:['เกณฑ์เก็บรอบบอท','สัดส่วนของเวลาที่คุณเล่น',,1],
+ auto_solve:['แก้หน้าการ์ดอัตโนมัติ','ปิด = หยุดรอคุณเลือก'],margin_ok:['ความมั่นใจขั้นต่ำ','',,1],manual_wait_s:['รอคนก่อนเดา','0 = รอตลอด','วิ'],between_taps_s:['หน่วงระหว่างการ์ด','ต่ำสุด, สูงสุด','วิ',1],
+ after_round_s:['หน่วงหลังกดครบคู่','ต่ำสุด, สูงสุด','วิ',1],max_rounds:['รอบสูงสุด','',,1],save_boards:['เก็บภาพกระดาน','',,1],
+ stage_retap_s:['กดซ้ำเมื่อค้างนาน','ต่ำสุด, สูงสุด','วิ',1],max_retaps:['กดซ้ำไม่เกิน','','ครั้ง',1],no_stage_restart_min:['รีสตาร์ทเมื่อไม่รู้จักหน้าจอนาน','','นาที',1],
+ in_game_restart_min:['รีสตาร์ทเมื่อค้างระหว่างวิ่ง','','นาที',1],max_cycle_crashes:['หยุดเมื่อ error ติดกัน','','ครั้ง',1],debug_dir:['โฟลเดอร์ภาพ debug','',,1],log_dir:['โฟลเดอร์ log','',,1]};
+const OPT={auto:'อัตโนมัติ',rule:'แบบกฎ',learned:'เรียนรู้',cpu:'CPU',nvidia:'NVIDIA',amd:'AMD',ipc:'MuMu IPC (เบื้องหลัง)',adb:'adb screencap',
+ always:'ซื้อทุกรอบ',never:'ไม่ซื้อ',leave:'ไม่แตะ',on:'ติ๊ก',off:'ไม่ติ๊ก','':'ไม่ซื้อ',Any:'สุ่มอะไรก็ได้'};
+const BUY_OPT={auto:'ซื้อเมื่อหมด'};
+const ICON={device:'📱',humanize:'🎲',features:'⚙️',ai:'🤖',learn:'🧠',cards:'🃏',recovery:'🛟',other:'📁'};
+async function loadSettings(){const j=await api('/api/settings');RAW=j.raw;const f=$('form');f.innerHTML='';const other={};
+  for(const [sec,val] of Object.entries(RAW)){if(typeof val!=='object'||val===null){other[sec]=val;continue}f.appendChild(section(sec,val))}
+  if(Object.keys(other).length)f.appendChild(section('other',other,''))}
+function section(sec,val,path=sec){const d=document.createElement('div');d.className='sec';d.innerHTML=`<h2>${ICON[sec]||'•'} ${SECTION_TH[sec]||'อื่น ๆ'}</h2>`;
+  const adv=document.createElement('details');adv.className='adv';adv.innerHTML='<summary>ขั้นสูง</summary>';
+  for(const [k,v] of Object.entries(val)){if(v&&typeof v==='object'&&!Array.isArray(v)){const s=document.createElement('div');s.className='sub';s.innerHTML=`<h4>${SECTION_TH[k]||k}</h4>`;
+      for(const [k2,v2] of Object.entries(v))s.appendChild(field(k2,v2,path+'.'+k));d.appendChild(s);continue}
+    ((L[k]||[])[3]?adv:d).appendChild(field(k,v,path))}
+  if(adv.children.length>1)d.appendChild(adv);return d}
+function field(k,v,path){const [th,help,unit]=L[k]||[k,''];const l=document.createElement('label');l.className='f';
+  l.innerHTML=`<span class="t">${th}${help?`<small>${help}</small>`:''}</span>`;let inp,box=document.createElement('span');
+  if(ENUMS[k]){inp=document.createElement('select');for(const o of ENUMS[k]){const op=document.createElement('option');op.value=o;
+      op.textContent=(k.endsWith('_buy')&&BUY_OPT[o])||OPT[o]||o;inp.appendChild(op)}inp.value=v??''}
+  else if(typeof v==='boolean'){box.className='sw';inp=document.createElement('input');inp.type='checkbox';inp.checked=v;box.appendChild(inp);box.appendChild(document.createElement('span'))}
+  else{inp=document.createElement('input');inp.value=Array.isArray(v)?v.join(', '):(v??'');if(typeof v==='number'){inp.type='number';inp.step='any'}}
+  inp.dataset.path=path;inp.dataset.key=k;inp.dataset.kind=Array.isArray(v)?'list':typeof v;
+  if(!box.children.length)box.appendChild(inp);if(unit){const u=document.createElement('span');u.className='u';u.textContent=unit;box.appendChild(u)}
+  l.appendChild(box);return l}
+async function saveSettings(){const out={};
+  for(const e of $('form').querySelectorAll('[data-key]')){let v;const kind=e.dataset.kind;
+    if(e.type==='checkbox')v=e.checked;else if(kind==='number')v=Number(e.value);else if(kind==='list')v=e.value.split(',').map(s=>s.trim()).filter(Boolean).map(x=>isNaN(x)?x:Number(x));else v=e.value;
+    let o=out;const parts=(e.dataset.path?e.dataset.path.split('.'):[]);for(const p of parts)o=o[p]=o[p]||{};o[e.dataset.key]=v}
+  await post('/api/settings',out)}
+async function loadLearn(){const j=await api('/api/learn');
+  $('runs').innerHTML=(j.runs||[]).map(r=>`<tr><td>${r.name}</td><td>${r.source}</td><td>${r.frames}</td><td>${(r.survival_s||0).toFixed(1)}</td></tr>`).join('')||'<tr><td colspan=4 class=mut>ยังไม่มี</td></tr>';
+  $('model').textContent=j.report?JSON.stringify(j.report,null,2):'ยังไม่มีโมเดล — บันทึกการเล่นแล้วเทรน'}
+async function loadDiscord(){const d=await api('/api/discord');$('d_en').checked=d.enabled;for(const k of ['round','boxes','card','status'])$('d_'+k).checked=!!(d.notify||{})[k];
+  $('d_hint').textContent=d.webhook_set?'ตั้ง webhook แล้ว: '+d.webhook_hint:'ยังไม่ได้ตั้ง webhook (จะไม่มีการส่งอะไรออกไป)'}
+async function saveDiscord(){const b={enabled:$('d_en').checked,notify:{}};for(const k of ['round','boxes','card','status'])b.notify[k]=$('d_'+k).checked;
+  if($('d_url').value.trim())b.webhook_url=$('d_url').value.trim();await post('/api/discord',b);$('d_url').value='';loadDiscord()}
+</script>
+</body>
+</html>

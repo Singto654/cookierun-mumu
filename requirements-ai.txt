@@ -1,0 +1,3 @@
+# Optional: faster screen grab for the in-run AI (features.ai_play). Without it the AI falls
+# back to GDI capture via Pillow.
+dxcam>=0.0.5; platform_system == "Windows"

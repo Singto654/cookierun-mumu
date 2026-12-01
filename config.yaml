@@ -1,0 +1,89 @@
+# ตั้งค่าบอท CookieRun Classic สำหรับ MuMuPlayer
+# พิกัดทุกตัวในไฟล์นี้อยู่ในระบบ 1280x720 (บอทแปลงเป็นความละเอียดจริงของจอให้เอง)
+
+device:
+  adb_path: ""            # เว้นว่าง = หาเอง (MuMu nx_main\adb.exe แล้วค่อย adb ใน PATH)
+  serial: ""              # เว้นว่าง = หาเอง เช่น 127.0.0.1:16384  (ถ้าใส่เอง แล้วต่อไม่ได้ บอทจะหยุด ไม่สลับไปเครื่องอื่น)
+  mumu_index: 0           # หมายเลขอินสแตนซ์ใน MuMu (ตัวแรก = 0)
+  package: com.devsisters.crg
+  window_title: ""        # ชื่อหน้าต่าง MuMu ใช้เมื่อจับภาพผ่าน MuMu IPC ไม่ได้เท่านั้น
+  capture: auto           # auto = จับภาพผ่าน MuMu IPC (ทำงานเบื้องหลังได้) ถ้าไม่ได้ใช้ adb | ipc | adb
+
+humanize:                 # การสุ่มกด (กฎ: ทุกครั้งที่กด ต้องไม่ซ้ำจุดเดิม และหน่วงไม่ซ้ำเวลาเดิม)
+  delay_min_s: 1.0        # หน่วงหลังกดแต่ละครั้ง ต่ำสุด (ใส่ต่ำกว่า 1.0 บอทจะปัดขึ้นเป็น 1.0)
+  delay_max_s: 2.0        # หน่วงสูงสุด
+  min_delay_gap_s: 0.08   # ค่าหน่วงครั้งใหม่ต้องต่างจากครั้งก่อนอย่างน้อยเท่านี้ (วินาที)
+  tap_half_px: 15         # สุ่มจุดกดในกรอบ ±15 px รอบกลางปุ่ม (ขนาดเดียวกับที่โปรเจกต์เดิมใช้แล้วกดติด)
+  min_point_gap_px: 4     # จุดกดใหม่ต้องห่างจากจุดเก่าของปุ่มเดียวกันอย่างน้อยเท่านี้
+  history: 8              # จำจุดกดล่าสุดกี่จุดต่อปุ่ม
+  press_ms: [45, 120]     # ระยะเวลานิ้วแตะจอแต่ละครั้ง (สุ่มในช่วงนี้)
+
+features:
+  fast_start: false       # ใช้ Fast Start ตอนเริ่มวิ่ง
+  fast_start_buy: auto    #   auto = ซื้อเฉพาะตอนของหมด | always = ซื้อทุกรอบ | never = ไม่ซื้อ (ราคา 1,600)
+  cookie_relay: false     # ใช้ Cookie Relay
+  cookie_relay_buy: auto  #   auto | always | never (ราคา 3,000)
+  desired_boost: ""       # ว่าง = ไม่ซื้อ, "Any" = ซื้อ 1 ครั้งได้อะไรก็เอา, หรือชื่อ เช่น "Double Coins" (ต้องตั้ง Multi-Buy ในเกมให้ตรงกัน)
+  boost_tiles:            # ช่อง "Buy some Boosts!" แถวบน: on = ติ๊ก, off = เอาติ๊กออก, leave = ไม่แตะ
+    hp_potion: leave      #   HP Potion (ใช้ของที่มี)
+    pocket_watch: leave   #   นาฬิกาพก (800 เหรียญต่อรอบ)
+    double_xp: leave      #   Double XP x2 (800 เหรียญต่อรอบ)
+  relic: true             # เปิด/รับ Relic
+  lives: true             # รับ/ส่งหัวใจในกล่องจดหมาย + ส่งหัวใจให้เพื่อนหลังรีสตาร์ทรอบเซสชัน
+  lives_every_min: [25, 35]
+  wait_between_games_s: [30, 60]
+  session_reset: true     # รีสตาร์ทเกมเป็นรอบ ๆ
+  session_reset_hours: [1.5, 3.0]
+  ai_play: false          # (ทดลอง) ให้บอทกระโดด/สไลด์เองระหว่างวิ่ง ต้องให้หน้าต่าง MuMu มองเห็นได้
+  max_runs: 0             # 0 = ไม่จำกัดจำนวนรอบ
+  max_hours: 0            # หยุดเมื่อทำงานครบกี่ชั่วโมง (0 = ไม่จำกัด)
+  fast_start_min_stock: 1 # ซื้อเมื่อ Fast Start เหลือน้อยกว่านี้ (ใช้กับ fast_start_buy: auto)
+  cookie_relay_min_stock: 1
+
+ai:                       # ใช้เมื่อ features.ai_play: true
+  jump_button: [158, 588]   # ตำแหน่งคีย์ลัด Space ใน MuMu ของคุณ (ยังไม่ยืนยันระหว่างวิ่งจริง)
+  slide_button: [1092, 583] # ตำแหน่งคีย์ลัด Shift ใน MuMu ของคุณ (ยังไม่ยืนยันระหว่างวิ่งจริง)
+  button_half_px: 40
+  jump_hold_ms: 100
+  slide_grace_s: 0.40
+  slide_min_hold_s: 1.5
+  slide_max_hold_s: 3.0     # สไลด์ค้างนานสุดเท่านี้ แล้วปล่อยให้กระโดดได้
+  decision_hz: 30
+
+cards:                       # หน้า "Surprise! Find the jumping card!"
+  auto_solve: true           # true = แก้อัตโนมัติ, false = หยุดรอคุณเลือกเอง
+  margin_ok: 3.0             # ความมั่นใจขั้นต่ำของวิธีเทียบความคล้าย (ค่าจาก cookierun-classic)
+  manual_wait_s: 120         # กระดานที่แยกไม่ชัด: รอคนกี่วิ แล้วกดตัวที่เดาไว้ (0 = รอคนตลอด)
+  between_taps_s: [1.2, 2.5] # หน่วงระหว่างการ์ดใบที่ 1 กับใบที่ 2
+  after_round_s: [4.0, 6.0]  # หน่วงหลังกดครบคู่ ก่อนเช็กรอบถัดไป
+  max_rounds: 6
+  save_boards: true          # เก็บภาพกระดานไว้ที่ debug_screens/cards
+
+learn:                       # AI กระโดด/สไลด์ที่เรียนรู้เอง (ใช้เมื่อ features.ai_play: true)
+  policy: auto               # auto = ใช้โมเดลที่เทรนแล้วถ้ามี ไม่งั้นใช้แบบกฎ | rule | learned
+  device: auto               # auto | cpu | nvidia | amd  (เทรนและรันโมเดลด้วยอะไร)
+  jump_key: space            # ปุ่มที่คุณกดใน MuMu ตอนบันทึกการเล่น (ตามคีย์ลัดที่ตั้งใน MuMu)
+  slide_key: shift
+  stop_key: f10              # กดเพื่อหยุดบันทึก
+  record_fps: 30
+  record_self: true          # บันทึกรอบที่บอทวิ่งเองไว้เรียนรู้
+  retrain_every: 10          # เทรนใหม่ทุกกี่รอบของบอท (0 = เทรนเองด้วยปุ่ม/--train)
+  keep_best_runs: 30         # เก็บรอบของบอทที่รอดนานสุดกี่รอบ (รอบที่คุณเล่นเก็บทั้งหมด)
+  epochs: 20
+  explore: 0.05              # ลองท่าใหม่เฉพาะจังหวะที่โมเดลไม่มั่นใจ ระหว่างบอทเล่นเอง
+  conf_jump: 0.60            # ความมั่นใจขั้นต่ำก่อนกระโดด
+  conf_slide: 0.50
+  jump_cooldown_s: 0.30
+  max_train_frames: 80000
+  min_model_score: 0.55      # policy auto จะไม่ใช้โมเดลที่คะแนนต่ำกว่านี้ (ใช้แบบกฎแทน)
+  self_keep_ratio: 0.8       # รอบของบอทต้องรอดได้ >= 80% ของรอบที่คุณเล่น ถึงจะเก็บไว้เรียนรู้
+
+recovery:
+  stage_retap_s: [8, 14]     # หน้าจอเดิมค้างนานเท่านี้หลังกด = ถือว่ากดไม่ติด แล้วกดซ้ำ
+  max_retaps: 3
+  no_stage_restart_min: 10   # ไม่เจอหน้าจอที่รู้จักนานเท่านี้ (นอกช่วงวิ่ง) = รีสตาร์ทเกม
+  in_game_restart_min: 20    # ระหว่างวิ่ง
+  max_cycle_crashes: 3       # error ติดกันกี่ครั้งถึงหยุดบอท
+
+debug_dir: debug_screens
+log_dir: logs                # log ทุกบรรทัดมีวันเวลา และเขียนลง logs/bot_YYYYmmdd.log

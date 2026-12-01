@@ -1,0 +1,16 @@
+# Python / tools
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# What the bot writes while it runs (each user's own data, never shared)
+logs/
+debug_screens/
+data/
+*.log
+
+# Each user's own settings from the dashboard / old GUI (config.yaml holds the defaults)
+web_settings.json
+gui_last.json
