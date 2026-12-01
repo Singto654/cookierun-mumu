@@ -1,4 +1,4 @@
-# Creates .venv and installs the bot's Python packages.
+# Creates .venv and installs the bot's Python packages. Easiest: double-click install.bat.
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1              # learning AI on CPU
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1 -Gpu nvidia  # NVIDIA (CUDA)
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1 -Gpu amd     # AMD (DirectML)
@@ -14,12 +14,37 @@ $Supported = @("3.12", "3.11", "3.13")     # 3.12 first: torch-directml (AMD) su
 # PyTorch has files ~155 characters deep inside .venv and Windows stops at 260 characters
 # unless long paths are enabled. A deep folder used to leave a half-installed torch behind.
 $here = (Get-Location).Path
+
+# Program Files is read-only for normal users: .venv, logs and settings could not be written,
+# and an install run as administrator would still break when start.bat runs as a normal user.
+$pf = @($env:ProgramFiles, ${env:ProgramFiles(x86)}) | Where-Object { $_ }
+$inPf = [bool]($pf | Where-Object { $here.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
+if ($inPf -or "$here\" -like "*\Program Files\*" -or "$here\" -like "*\Program Files (x86)\*") {
+    Write-Host "This folder is inside Program Files, where Windows blocks the bot from saving files:"
+    Write-Host "  $here"
+    Write-Host "Move the whole folder to C:\cookierun-mumu, then double-click install.bat there."
+    exit 1
+}
+$probe = Join-Path $here ".write_test"
+try { [IO.File]::WriteAllText($probe, "ok"); Remove-Item -LiteralPath $probe -Force }
+catch {
+    Write-Host "Cannot write to this folder: $here"
+    Write-Host "Move the whole folder to C:\cookierun-mumu, then double-click install.bat there."
+    exit 1
+}
+
+# Files from a downloaded ZIP carry a "from the internet" mark that makes Windows warn
+# every time start.bat is opened; clear it on the program's own files.
+Get-ChildItem -LiteralPath $here -Recurse -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notlike "*\.venv\*" -and $_.FullName -notlike "*\data\*" } |
+    Unblock-File -ErrorAction SilentlyContinue
+
 $longPaths = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -ErrorAction SilentlyContinue).LongPathsEnabled
 if ($Gpu -ne "none" -and $longPaths -ne 1 -and $here.Length -gt 90) {
     Write-Host "This folder path is too long for PyTorch ($($here.Length) characters, max 90):"
     Write-Host "  $here"
-    Write-Host "Move the folder somewhere short, e.g. C:\cookierun-mumu, and run install.ps1 again."
-    Write-Host "(Or use -Gpu none to skip PyTorch; the rule-based AI still works.)"
+    Write-Host "Move the folder somewhere short, e.g. C:\cookierun-mumu, and run install.bat again."
+    Write-Host "(Or choose 4 = skip the learning AI; the rule-based AI still works.)"
     exit 1
 }
 
