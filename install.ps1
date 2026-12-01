@@ -58,31 +58,71 @@ function Get-PyVersion([string]$exe, [string[]]$pre) {
 }
 
 # Every place Python is usually installed: per-user, all-users, the py launcher, PATH.
-$found = @()
-foreach ($ver in $Supported) {
-    $n = $ver.Replace(".", "")
-    foreach ($exe in @("$env:LOCALAPPDATA\Programs\Python\Python$n\python.exe",
-                       "$env:ProgramFiles\Python$n\python.exe")) {
-        if (Test-Path $exe) { $found += ,@($exe, @()) }
+# Returns @(exe, args) of the first supported one, or $null.
+function Find-Python {
+    $found = @()
+    foreach ($ver in $Supported) {
+        $n = $ver.Replace(".", "")
+        foreach ($exe in @("$env:LOCALAPPDATA\Programs\Python\Python$n\python.exe",
+                           "$env:ProgramFiles\Python$n\python.exe")) {
+            if (Test-Path $exe) { $found += ,@($exe, @()) }
+        }
+    }
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        foreach ($ver in $Supported) { $found += ,@("py", @("-$ver")) }
+    }
+    $cmd = Get-Command python -ErrorAction SilentlyContinue
+    if ($cmd -and $cmd.Source -notlike "*WindowsApps*") { $found += ,@($cmd.Source, @()) }
+    foreach ($c in $found) {
+        $v = Get-PyVersion $c[0] $c[1]
+        if ($v -and ($Supported -contains $v)) { return ,$c }
+        if ($v) { Write-Host "Skipping Python $v at $($c[0]) (need 3.11 - 3.13)" }
+    }
+    return $null
+}
+
+# Python 3.12 for this Windows user only (no administrator needed): winget if the computer has
+# it, otherwise the official installer from python.org, run only if it is signed by the PSF.
+function Install-Python {
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        Write-Host "Installing Python 3.12 with winget..."
+        & winget install -e --id Python.Python.3.12 --scope user --accept-package-agreements --accept-source-agreements
+        return
+    }
+    $url = "https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe"
+    $file = Join-Path $env:TEMP "python-3.12.10-amd64.exe"
+    Write-Host "Downloading Python 3.12 from python.org (about 26 MB)..."
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $ProgressPreference = "SilentlyContinue"
+    Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing
+    $sig = Get-AuthenticodeSignature $file
+    if ($sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notlike "*Python Software Foundation*") {
+        Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+        throw "the downloaded installer is not signed by the Python Software Foundation"
+    }
+    Write-Host "Installing Python 3.12 (takes about a minute)..."
+    Start-Process -FilePath $file -ArgumentList "/quiet", "InstallAllUsers=0", "PrependPath=1", "Include_launcher=1" -Wait
+    Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+}
+
+$pick = Find-Python
+if (-not $pick) {
+    Write-Host ""
+    Write-Host "Python 3.11 - 3.13 is not installed on this computer."
+    $ans = Read-Host "Install Python 3.12 now? [Y/N]"
+    if ($ans -match "^\s*[Yy]") {
+        try { Install-Python } catch { Write-Host "Automatic Python install failed: $_" }
+        $pick = Find-Python
     }
 }
-if (Get-Command py -ErrorAction SilentlyContinue) {
-    foreach ($ver in $Supported) { $found += ,@("py", @("-$ver")) }
-}
-$cmd = Get-Command python -ErrorAction SilentlyContinue
-if ($cmd -and $cmd.Source -notlike "*WindowsApps*") { $found += ,@($cmd.Source, @()) }
-
-$py = $null; $pyArgs = @()
-foreach ($c in $found) {
-    $v = Get-PyVersion $c[0] $c[1]
-    if ($v -and ($Supported -contains $v)) { $py = $c[0]; $pyArgs = $c[1]; break }
-    if ($v) { Write-Host "Skipping Python $v at $($c[0]) (need 3.11 - 3.13)" }
-}
-if (-not $py) {
-    Write-Host "Python 3.11 - 3.13 not found. Install it first, then open a new PowerShell:"
-    Write-Host "  winget install -e --id Python.Python.3.12"
+if (-not $pick) {
+    Write-Host ""
+    Write-Host "Python is still missing. Install it yourself, then double-click install.bat again:"
+    Write-Host "  https://www.python.org/downloads/release/python-31210/"
+    Write-Host "  (Windows installer 64-bit; tick 'Add python.exe to PATH')"
     exit 1
 }
+$py = $pick[0]; $pyArgs = $pick[1]
 Write-Host "Using Python $(Get-PyVersion $py $pyArgs): $py $pyArgs"
 
 if (-not (Test-Path ".venv\Scripts\python.exe")) {

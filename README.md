@@ -52,6 +52,8 @@ winget install -e --id Python.Python.3.12
 
 ติดตั้งเสร็จแล้วให้ปิด PowerShell แล้วเปิดใหม่
 
+ถ้าข้ามขั้นนี้ไป ตอนดับเบิลคลิก `install.bat` จะขึ้นว่า `Install Python 3.12 now? [Y/N]` กด `Y` แล้วสคริปต์จะติดตั้ง Python 3.12 ให้เอง (ติดตั้งเฉพาะผู้ใช้นี้ ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ)
+
 ### ขั้นที่ 3 — ดาวน์โหลดโปรแกรม
 
 เลือกวิธีใดวิธีหนึ่ง
@@ -197,7 +199,7 @@ git pull
 | อาการ | วิธีแก้ |
 |---|---|
 | ขึ้นว่า running scripts is disabled | ใช้ `install.bat` หรือคำสั่งเต็มในขั้นที่ 4 (มี `-ExecutionPolicy Bypass`) |
-| `Python 3.11 - 3.13 not found` | ทำขั้นที่ 2 แล้วเปิด PowerShell ใหม่ ถ้าเครื่องมี Python รุ่นเก่ากว่า 3.11 อยู่แล้ว สคริปต์จะข้ามรุ่นนั้น ให้ติดตั้ง 3.12 เพิ่ม |
+| `Python 3.11 - 3.13 is not installed on this computer` | กด `Y` ให้สคริปต์ติดตั้ง Python 3.12 ให้ แล้วรอจนเสร็จ ถ้าขึ้น `Python is still missing` ให้ติดตั้งเองตามขั้นที่ 2 แล้วดับเบิลคลิก `install.bat` ใหม่ (เครื่องที่มี Python เก่ากว่า 3.11 สคริปต์จะข้ามรุ่นนั้น) |
 | `This folder is inside Program Files` หรือ `Cannot write to this folder` | ย้ายทั้งโฟลเดอร์ไปที่ `C:\cookierun-mumu` แล้วดับเบิลคลิก `install.bat` ในที่ใหม่ |
 | `This folder path is too long for PyTorch` | ย้ายโฟลเดอร์ไปที่สั้น ๆ เช่น `C:\cookierun-mumu` แล้วดับเบิลคลิก `install.bat` ใหม่ (Windows จำกัดความยาว path ที่ 260 ตัวอักษร และ PyTorch มีไฟล์ที่ลึกมาก) |
 | `start.bat` ขึ้นว่า `The bot is not installed in this folder yet` หรือ `.venv not found` | ยังไม่ได้ทำขั้นที่ 4 กด `Y` หรือดับเบิลคลิก `install.bat` |
